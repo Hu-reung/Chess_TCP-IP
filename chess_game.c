@@ -95,10 +95,15 @@ void move_pawn(char choice, int chess_moving, int col, int row){
     for (int i = 0; i < 8; i++){
         for (int j = 0; j < 8; j++){
             
+            // pawn이 초기 위치 그대로라면 최대 2칸까지 갈 수 있음
             if (col == first + 1 || col == end - 1){
                 maxmoving = 3;
             }
+            else{
+                maxmoving = 1;
+            }
 
+            // 최대 거리를 넘음
             if (chess_moving >= maxmoving){
                 printf("out of bounds\n");
                 break;
@@ -108,20 +113,19 @@ void move_pawn(char choice, int chess_moving, int col, int row){
             moving_data = col + chess_moving;
             //printf("%d", moving_data);
 
+            // 이동하고 싶은 위치가 .이 아니면
             if (map[moving_data][row] != '.'){
+                // 막혓다고 하거나 말을 잡거나
                 printf("blockage");
                 return;
             }
 
             else{
                 //map[col][row] <- 움직일 말의 위치 P나 p를 가리키는 거임
-                // 이거 앞에 . 가 아닐 시도 해ㅑㅇ함...
                 if (choice == 'P'){
                     map[col][row]='.';
-                    if (map[moving_data][row] == '.'){
-                        map[moving_data][row] = choice;
-                        return;
-                    }
+                    map[moving_data][row] = choice;
+                    return;
                 }
                 else {
                     map[moving_data][row] = choice;
@@ -159,6 +163,7 @@ char user_choice(char choice, int col , int row){
         
         printf("Result : \n");
         print_board();
+        return 0;
     }
 }
 
@@ -166,20 +171,31 @@ int main(){
     //초기 세팅
     starting_setting();
     //test_setting();
-
+    printf("------ Board ------\n");
     print_board();
 
-    //사용자가 움직일 말 선택
-    printf("Col : ");
-    scanf("%d", &col);
+    while(1){
+        //사용자가 움직일 말 선택
+        printf("Col : ");
+        scanf("%d", &col);
 
-    printf("Row : ");
-    scanf("%d", &row);
+        printf("Row : ");
+        scanf("%d", &row);
+        
+        char choice1 = find_coordinates(col, row);
+        //printf("test Choice : %c \n", choice1);
+
+        if (choice1 == '.'){
+            printf("Wrong choice!\n");
+            printf("--------------------\n");
+        }
+        else{
+            printf("Choice : %c \n", choice1);
+            user_choice(choice1, col, row);
+        }
+        
+    }
     
-    char choice1 = find_coordinates(col, row);
-
-    printf("Choice : %c \n", choice1);
-    user_choice(choice1, col, row);
 
     //printf ("");
 }
