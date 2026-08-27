@@ -4,11 +4,11 @@
 char map[8][8];
 int first = 0;
 int end = 7;
-int maxmoving = 0;
 int col;
 int row;
 char choice_chess;
 int moving = 0;
+int maxmoving = 0;
 
 //보드 기초 세팅
 void starting_setting(){
@@ -88,58 +88,53 @@ void print_board(){
     }
 }
 
-void move_pawn(char choice, int chess_moving, int col, int row){
-    maxmoving = 1;
+//위쪽 팀 Pawn 만 움직이는 함수
+// 말 종류, 몇 칸 움직일 건지, 행열
+void move_Pawn(char choice, int chess_moving, int col, int row){
     int moving_data = 0;
+    maxmoving = 1;
     
-    for (int i = 0; i < 8; i++){
-        for (int j = 0; j < 8; j++){
-            
-            // pawn이 초기 위치 그대로라면 최대 2칸까지 갈 수 있음
-            if (col == first + 1 || col == end - 1){
-                maxmoving = 3;
-            }
-            else{
-                maxmoving = 1;
-            }
+    //printf("%c %d %d %d", choice, chess_moving, col, row);
+    
+    // 현재 pawn가 2칸으로 가는 범위와 1칸으로 가는 범위 수정 중!
+    if (col == 1){
+        maxmoving = 2;
+    }
 
-            // 최대 거리를 넘음
-            if (chess_moving >= maxmoving){
-                printf("out of bounds\n");
-                break;
-            }
-            
-            //움직일 좌표 값 업데이트
-            moving_data = col + chess_moving;
-            //printf("%d", moving_data);
+    if (chess_moving <= maxmoving){
+        // pawn이 초기 위치 그대로라면 최대 2칸까지 갈 수 있음
+        // 근데 P가 first + 1 만 설정해두면 '아 뒤로 갈 일이 업구나..'
 
-            // 이동하고 싶은 위치가 .이 아니면
-            if (map[moving_data][row] != '.'){
-                // 막혓다고 하거나 말을 잡거나
-                printf("blockage");
-                return;
-            }
+        //움직일 좌표 값 업데이트
+        moving_data = col + chess_moving;
+        //printf("%d", moving_data);
 
-            else{
-                //map[col][row] <- 움직일 말의 위치 P나 p를 가리키는 거임
-                if (choice == 'P'){
-                    map[col][row]='.';
-                    map[moving_data][row] = choice;
-                    return;
-                }
-                else {
-                    map[moving_data][row] = choice;
-                    return;
-                }
-                
-                // else{
-                //     //if 다른 말로 막힌 건지 그 말을 잡을 수 있는 지 설정
-                //     printf("blockage \n");
-                //     return;
-                // }
-            }
+        if (moving_data > 7){
+            printf("out of bounds\n");
+            return;
+        }
+
+        // 이동하고 싶은 위치가 .이 아니면
+        if (map[moving_data][row] != '.'){
+            // 막혓다고 하거나 말을 잡거나
+            printf("blockage \n");
+            return;
+        }
+
+        else{
+            //map[col][row] <- 움직일 말의 위치 P나 p를 가리키는 거임
+            // if (choice == 'P'){
+            map[col][row]='.';
+            map[moving_data][row] = choice;
+            return;
+            // }
+            // else {
+            //     map[moving_data][row] = choice;
+            //     return;
+            // }
         }
     }
+    
 }
 
 //어떤 체스 기수를 선택했는 지 좌표 확인 ex_P, Q, K
@@ -159,10 +154,12 @@ char user_choice(char choice, int col , int row){
     printf("Move : ");
     scanf("%d", &moving);
     if ('P'){
-        move_pawn(choice, moving, col, row);
+        move_Pawn(choice, moving, col, row);
         
+        printf("-----------------------\n");
         printf("Result : \n");
         print_board();
+        printf("-----------------------\n");
         return 0;
     }
 }
@@ -185,7 +182,7 @@ int main(){
         char choice1 = find_coordinates(col, row);
         //printf("test Choice : %c \n", choice1);
 
-        if (choice1 == '.'){
+        if (choice1 == '.' || 65 > choice1 || choice1 > 90){
             printf("Wrong choice!\n");
             printf("--------------------\n");
         }
