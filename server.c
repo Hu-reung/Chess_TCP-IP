@@ -33,8 +33,8 @@ int main()
     // 5. listen
     listen(server_sock, 5);
 
-    printf("서버 시작!\n");
-    printf("클라이언트 접속 대기 중...\n");
+    printf("server start!\n");
+    printf("client waiting...\n");
 
     // 6. 클라이언트 접속을 계속 받음
     while (1)
@@ -45,7 +45,7 @@ int main()
             &client_size
         );
 
-        printf("클라이언트 접속!\n");
+        printf("client connect!\n");
 
         // 7. 클라이언트 메시지 받기
         int len = recv(
@@ -59,7 +59,7 @@ int main()
         {
             buffer[len] = '\0';
 
-            printf("클라이언트 : %s\n", buffer);
+            printf("client : %s\n", buffer);
 
             // 8. 응답
             send(

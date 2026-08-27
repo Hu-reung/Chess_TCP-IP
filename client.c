@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <winsock2.h>
 
+
 #pragma comment(lib, "ws2_32.lib")
 
 int main()
@@ -22,7 +23,7 @@ int main()
 
     // 여기에 서버 컴퓨터의 IP 입력
     server_addr.sin_addr.s_addr =
-        inet_addr("test");
+        inet_addr("address");
 
     server_addr.sin_port = htons(8080);
 
@@ -33,7 +34,7 @@ int main()
         sizeof(server_addr)
     ) == SOCKET_ERROR)
     {
-        printf("서버 연결 실패!\n");
+        printf("server disconnect!\n");
 
         closesocket(client_sock);
         WSACleanup();
@@ -41,7 +42,7 @@ int main()
         return 1;
     }
 
-    printf("서버 연결 성공!\n");
+    printf("server connect!\n");
 
     // 5. 서버에게 메시지 전송
     send(
@@ -63,7 +64,7 @@ int main()
     {
         buffer[len] = '\0';
 
-        printf("서버 : %s\n", buffer);
+        printf("server : %s\n", buffer);
     }
 
     // 7. 종료
