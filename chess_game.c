@@ -62,16 +62,11 @@ void test_setting(){
             map[i][j]='.';
             if (i == first + 1 || i == end - 1){
                 map[i][j] = 'P';
-                if (i == end - 1){
-                    map[i][j] = 'p';
-                }
             }
+        
 
             if (i == first + 3 || i == end - 1){
-                map[i][j] = 'P';
-                if (i == end - 1){
-                    map[i][j] = 'p';
-                }
+                map[i][j] = 'p';
             }
         }
     }
@@ -88,15 +83,14 @@ void print_board(){
     }
 }
 
-//위쪽 팀 Pawn 만 움직이는 함수
-// 말 종류, 몇 칸 움직일 건지, 행열
+// 위쪽 팀 Pawn 만 움직이는 함수
+// 매개변수 : 말 종류, 몇 칸 움직일 건지, 행열
 void move_Pawn(char choice, int chess_moving, int col, int row){
     int moving_data = 0;
     maxmoving = 1;
     
     //printf("%c %d %d %d", choice, chess_moving, col, row);
     
-    // 현재 pawn가 2칸으로 가는 범위와 1칸으로 가는 범위 수정 중!
     if (col == 1){
         maxmoving = 2;
     }
@@ -149,19 +143,51 @@ char find_coordinates(int col, int row){
     }
 }
 
+void catch_Pawn(int col, int row){
+    char catch_range[2];
+    for (int i = 0; i < 8; i++){
+        for (int j = 0; j < 8; j++){
+            if ((i == col - 1 || i == col + 1) && (j == row - 1 || j == row + 1)){
+                
+                if (find_coordinates(col, row) != '.'){
+                    catch_range[0] = col;
+                    catch_range[1] = row;
+                    printf("%d %d", catch_range[0], catch_range[1]);
+                }
+                else{
+                    printf("qwer");
+                }
+            }
+        }
+    }
+}
+
+
 //해당 체스 기수로 움직이기 위한 로직 ex_if p면 move pawn으로!
 char user_choice(char choice, int col , int row){
-    printf("Move : ");
-    scanf("%d", &moving);
-    if ('P'){
-        move_Pawn(choice, moving, col, row);
-        
-        printf("-----------------------\n");
-        printf("Result : \n");
-        print_board();
-        printf("-----------------------\n");
-        return 0;
+    int move_catch;
+
+    printf("Move(0) or Catch(1)?\n");
+    scanf("%d", &move_catch);
+
+    if (move_catch == 0){
+        printf("Move : ");
+        scanf("%d", &moving);
+        if ('P'){
+            move_Pawn(choice, moving, col, row);
+        }
     }
+    else{
+        if ('P'){
+            catch_Pawn(col, row);
+        }
+    }
+
+    printf("-----------------------\n");
+    printf("Result : \n");
+    print_board();
+    printf("-----------------------\n");
+    return 0;
 }
 
 int main(){
