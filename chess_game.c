@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <string.h>
+#include "chess.h"
 
 char map[8][8];
 int first = 0;
@@ -9,6 +10,7 @@ int row;
 char choice_chess;
 int moving = 0;
 int maxmoving = 0;
+int change_data;
 
 //보드 기초 세팅
 void starting_setting(){
@@ -83,12 +85,43 @@ void print_board(){
     }
 }
 
-// 위쪽 팀 Pawn 만 움직이는 함수
-// 매개변수 : 말 종류, 몇 칸 움직일 건지, 행열
-void move_Pawn(char choice, int chess_moving, int col, int row){
+void result_board(){
+    printf("-----------------------\n");
+    printf("Result : \n");
+    print_board();
+    printf("-----------------------\n");
+}
+
+// 움직이거나 잡을 좌표 값 업데이트
+int choice_coordinates (char choice, int chess_moving, int col, int row){
     int moving_data = 0;
-    maxmoving = 1;
+
+    //printf("%d %d \n", col, row);
+    //움직일 좌표 값 업데이트
+    if (65 <= choice || choice <= 90){
+        moving_data = col + chess_moving;
+    }
+    else{
+        moving_data = col - chess_moving;
+    }
     
+    printf("%d", moving_data);
+
+    if (moving_data > 7 || moving_data < 0){
+        printf("out of bounds\n");
+        return 0;
+    }
+
+    //printf("%d \n", moving_data);
+
+    return moving_data;
+}
+
+// Pawn 움직이는 함수
+// 매개변수 : 말 종류, 몇 칸 움직일 건지, 행열
+
+void move_Pawn(char choice, int chess_moving, int col, int row){
+    maxmoving = 1;
     //printf("%c %d %d %d", choice, chess_moving, col, row);
     
     if (col == 1){
@@ -97,39 +130,76 @@ void move_Pawn(char choice, int chess_moving, int col, int row){
 
     if (chess_moving <= maxmoving){
         // pawn이 초기 위치 그대로라면 최대 2칸까지 갈 수 있음
-        // 근데 P가 first + 1 만 설정해두면 '아 뒤로 갈 일이 업구나..'
+        change_data = choice_coordinates(choice, chess_moving, col, row);
 
-        //움직일 좌표 값 업데이트
-        moving_data = col + chess_moving;
-        //printf("%d", moving_data);
+        //map[col][row] <- 움직일 말의 위치 P나 p를 가리키는 거임
+        map[col][row]='.';
+        map[change_data][row] = choice;
 
-        if (moving_data > 7){
-            printf("out of bounds\n");
-            return;
-        }
-
-        // 이동하고 싶은 위치가 .이 아니면
-        if (map[moving_data][row] != '.'){
-            // 막혓다고 하거나 말을 잡거나
-            printf("blockage \n");
-            return;
-        }
-
-        else{
-            //map[col][row] <- 움직일 말의 위치 P나 p를 가리키는 거임
-            // if (choice == 'P'){
-            map[col][row]='.';
-            map[moving_data][row] = choice;
-            return;
-            // }
-            // else {
-            //     map[moving_data][row] = choice;
-            //     return;
-            // }
-        }
+        return;
     }
     
 }
+
+void catch_Pawn(char choice, int col, int row){
+        int catch_range[4];
+        int count = 0;
+        int choose;
+
+        //pawn 공격 가능 범위
+        for (int i = col - 1; i <= col + 1; i++) {
+            for (int j = row - 1; j <= row + 1; j++) {
+
+                if (choice == 'P'){
+                    if (i == col + 1 && (j == row - 1 || j == row + 1)) {
+                        if (map[i][j] != '.') {
+                            catch_range[count++] = i;
+                            catch_range[count++] = j;
+                        }
+                    }
+                }
+                else {
+                    if (i == col - 1 && (j == row - 1 || j == row + 1)){
+                        if (map[i][j] != '.') {
+                            catch_range[count++] = i;
+                            catch_range[count++] = j;
+                        }
+                    }
+                }
+            }
+                //pawn 공격 가능 위치
+                
+        }
+        
+
+        // 잡을 수 있는 말이 2개 이상이면 선택
+        if (count >= 4) {
+
+            printf("Choose One:\n");
+
+            for (int i = 0; i < count / 2; i++) {
+                printf("%d. [ %d, %d ]\n",
+                        i + 1,
+                    catch_range[i * 2],
+                    catch_range[i * 2 + 1]);
+            }
+
+            scanf("%d", &choose);
+
+            // 잘못된 번호
+            if (choose < 1 || choose > count / 2) {
+                printf("Error\n");
+                return;
+            }
+
+            // 선택한 좌표
+            int selected = (choose - 1) * 2;
+
+            map[catch_range[selected]][catch_range[selected + 1]] = choice;
+            map[col][row] = '.';
+        }
+    }
+
 
 //어떤 체스 기수를 선택했는 지 좌표 확인 ex_P, Q, K
 char find_coordinates(int col, int row){
@@ -143,26 +213,6 @@ char find_coordinates(int col, int row){
     }
 }
 
-void catch_Pawn(int col, int row){
-    char catch_range[2];
-    for (int i = 0; i < 8; i++){
-        for (int j = 0; j < 8; j++){
-            if ((i == col - 1 || i == col + 1) && (j == row - 1 || j == row + 1)){
-                
-                if (find_coordinates(col, row) != '.'){
-                    catch_range[0] = col;
-                    catch_range[1] = row;
-                    printf("%d %d", catch_range[0], catch_range[1]);
-                }
-                else{
-                    printf("qwer");
-                }
-            }
-        }
-    }
-}
-
-
 //해당 체스 기수로 움직이기 위한 로직 ex_if p면 move pawn으로!
 char user_choice(char choice, int col , int row){
     int move_catch;
@@ -173,27 +223,25 @@ char user_choice(char choice, int col , int row){
     if (move_catch == 0){
         printf("Move : ");
         scanf("%d", &moving);
-        if ('P'){
+        if ('P' || 'p'){
             move_Pawn(choice, moving, col, row);
         }
     }
+
     else{
-        if ('P'){
-            catch_Pawn(col, row);
+        if ('P' || 'p'){
+            catch_Pawn(choice, col, row);
         }
     }
 
-    printf("-----------------------\n");
-    printf("Result : \n");
-    print_board();
-    printf("-----------------------\n");
+    result_board();
     return 0;
 }
 
 int main(){
     //초기 세팅
-    starting_setting();
-    //test_setting();
+    //starting_setting();
+    test_setting();
     printf("------ Board ------\n");
     print_board();
 
@@ -209,6 +257,7 @@ int main(){
         //printf("test Choice : %c \n", choice1);
 
         if (choice1 == '.' || 65 > choice1 || choice1 > 90){
+            //대문자 팀
             printf("Wrong choice!\n");
             printf("--------------------\n");
         }
